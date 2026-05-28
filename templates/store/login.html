@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход — ООО «Обувь»</title>
+    {% load static %}
+    <link rel="icon" type="image/png" href="{% static 'store/Icon.ico' %}">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Times New Roman', Times, serif; background: #FFFFFF; display: flex; flex-direction: column; min-height: 100vh; }
+        .header { background: #7FFF00; padding: 16px 24px; display: flex; align-items: center; gap: 16px; border-bottom: 2px solid #5cd400; }
+        .header img { height: 48px; }
+        .header h1 { font-size: 1.6rem; color: #1a4d00; }
+        .main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+        .card { background: #fff; border: 2px solid #7FFF00; border-radius: 10px; padding: 36px 40px; width: 100%; max-width: 420px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+        .card h2 { font-size: 1.5rem; color: #1a4d00; margin-bottom: 24px; text-align: center; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 6px; color: #1a4d00; }
+        .form-group input { width: 100%; padding: 9px 12px; border: 1.5px solid #aaa; border-radius: 4px; font-family: 'Times New Roman', serif; font-size: 1rem; }
+        .form-group input:focus { outline: none; border-color: #00FA9A; }
+        .btn { width: 100%; padding: 10px; border: none; border-radius: 4px; cursor: pointer; font-family: 'Times New Roman', serif; font-size: 1.05rem; font-weight: bold; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.85; }
+        .btn-primary { background: #00FA9A; color: #1a4d00; margin-bottom: 10px; }
+        .btn-secondary { background: #7FFF00; color: #1a4d00; }
+        .error-msg { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 9px 12px; border-radius: 4px; margin-bottom: 14px; font-size: 0.96rem; }
+        .divider { text-align: center; margin: 12px 0; color: #888; font-size: 0.93rem; }
+    </style>
+</head>
+<body>
+<div class="header">
+    {% load static %}
+    <img src="{% static 'store/Icon.ico' %}" alt="Логотип">
+    <h1>ООО «Обувь»</h1>
+</div>
+<div class="main">
+    <div class="card">
+        <h2>Вход в систему</h2>
+        {% if messages %}
+            {% for message in messages %}
+            <div class="error-msg">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="login">Логин (email)</label>
+                <input type="text" id="login" name="login" placeholder="Введите логин" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password" placeholder="Введите пароль" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Войти</button>
+        </form>
+        <div class="divider">— или —</div>
+        <a href="{% url 'guest_products' %}" class="btn btn-secondary" style="display:block;text-align:center;text-decoration:none;">
+            Войти как гость
+        </a>
+    </div>
+</div>
+</body>
+</html>

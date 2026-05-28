@@ -1,0 +1,42 @@
+{% extends 'store/base.html' %}
+{% block title %}Заказы — ООО «Обувь»{% endblock %}
+{% block content %}
+<div class="page-title">
+    <h1>{{ title }}</h1>
+    {% if current_user.role == 'admin' %}
+    <a href="{% url 'order_add' %}" class="btn btn-primary">+ Добавить заказ</a>
+    {% endif %}
+</div>
+<table>
+    <thead>
+        <tr>
+            <th>№</th><th>Дата заказа</th><th>Дата доставки</th>
+            <th>Клиент</th><th>Пункт выдачи</th><th>Товары</th>
+            <th>Код</th><th>Статус</th>
+            {% if current_user.role == 'admin' %}<th>Действия</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+    {% for order in orders %}
+    <tr>
+        <td>{{ order.order_number }}</td>
+        <td>{{ order.order_date|default:'—' }}</td>
+        <td>{{ order.delivery_date|default:'—' }}</td>
+        <td>{{ order.client.full_name|default:'—' }}</td>
+        <td>{{ order.pickup_point.address|default:'—' }}</td>
+        <td>{% for item in order.items.all %}{{ item.product.article }} ×{{ item.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td>{{ order.pickup_code|default:'—' }}</td>
+        <td>{{ order.get_status_display }}</td>
+        {% if current_user.role == 'admin' %}
+        <td>
+            <a href="{% url 'order_edit' order.pk %}" class="btn btn-secondary btn-sm">✏️</a>
+            <a href="{% url 'order_delete' order.pk %}" class="btn btn-danger btn-sm">🗑</a>
+        </td>
+        {% endif %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="9" style="text-align:center;color:#888;padding:20px;">Заказы не найдены.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

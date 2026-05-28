@@ -1,0 +1,134 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Товары — ООО «Обувь»{% endblock %}
+
+{% block extra_styles %}
+<style>
+.product-card {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 14px 16px; border-bottom: 1px solid #e0e0e0;
+    background: #fff;
+}
+.product-card:hover { background: rgba(127,255,0,0.10); }
+.product-card.no-stock { background: #e0f7fa; }
+.product-card.no-stock:hover { background: #b2ebf2; }
+.product-card.big-discount { background: #2E8B57; color: #fff; }
+.product-card.big-discount:hover { background: #257a4a; }
+.product-card.big-discount .text-muted { color: #c8e6c9 !important; }
+.product-img { width: 90px; height: 70px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+.product-info { flex: 1; }
+.product-title { font-size: 1.08rem; font-weight: bold; margin-bottom: 4px; }
+.product-desc { font-size: 0.9rem; margin-bottom: 2px; }
+.text-muted { color: #666; }
+.price-original { text-decoration: line-through; color: #c0392b; }
+.price-discounted { color: #222; font-weight: bold; }
+.discount-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 10px;
+    background: #00FA9A; color: #1a4d00; font-weight: bold; font-size: 0.88rem;
+}
+.product-card.big-discount .discount-badge { background: #fff; color: #2E8B57; }
+.filters { background: #f8fff0; border: 1px solid #7FFF00; border-radius: 6px; padding: 14px 18px; margin-bottom: 20px; }
+.filters form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.filters .filter-group { display: flex; flex-direction: column; gap: 4px; }
+.filters label { font-size: 0.9rem; font-weight: bold; color: #1a4d00; }
+.filters input, .filters select {
+    padding: 7px 10px; border: 1.5px solid #aaa; border-radius: 4px;
+    font-family: 'Times New Roman', serif; font-size: 0.97rem; min-width: 160px;
+}
+.filters input:focus, .filters select:focus { outline: none; border-color: #00FA9A; }
+.actions { display: flex; gap: 8px; flex-shrink: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h1>{{ title }}</h1>
+    {% if current_user and current_user.role == 'admin' %}
+    <a href="{% url 'product_add' %}" class="btn btn-primary">+ Добавить товар</a>
+    {% endif %}
+</div>
+
+{% if current_user and current_user.role in 'manager,admin' or current_user.role == 'admin' or current_user.role == 'manager' %}
+<div class="filters">
+    <form method="get" id="filter-form">
+        <div class="filter-group">
+            <label for="search">Поиск</label>
+            <input type="text" id="search" name="search" value="{{ search|default:'' }}" placeholder="Поиск по всем полям...">
+        </div>
+        <div class="filter-group">
+            <label for="supplier">Поставщик</label>
+            <select id="supplier" name="supplier">
+                <option value="">Все поставщики</option>
+                {% for s in suppliers %}
+                <option value="{{ s.id }}" {% if supplier_filter == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="sort">Сортировка</label>
+            <select id="sort" name="sort">
+                <option value="">По умолчанию</option>
+                <option value="stock_asc" {% if sort == 'stock_asc' %}selected{% endif %}>Кол-во ↑</option>
+                <option value="stock_desc" {% if sort == 'stock_desc' %}selected{% endif %}>Кол-во ↓</option>
+            </select>
+        </div>
+    </form>
+</div>
+<script>
+// Real-time filter/search without pressing button
+['search','supplier','sort'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener('input', () => document.getElementById('filter-form').submit());
+        el.addEventListener('change', () => document.getElementById('filter-form').submit());
+    }
+});
+</script>
+{% endif %}
+
+<div>
+{% for product in products %}
+{% with dp=product.discounted_price %}
+<div class="product-card {% if product.stock == 0 %}no-stock{% elif product.discount > 15 %}big-discount{% endif %}">
+    {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-img">
+    {% else %}
+        <img src="{% static 'store/picture.png' %}" alt="Нет фото" class="product-img">
+    {% endif %}
+    <div class="product-info">
+        <div class="product-title">{{ product.category.name }} | {{ product.name }}</div>
+        <div class="product-desc text-muted">Описание: {{ product.description|default:'—' }}</div>
+        <div class="product-desc">Производитель: {{ product.manufacturer.name }}</div>
+        <div class="product-desc">Поставщик: {{ product.supplier.name }}</div>
+        <div class="product-desc">
+            Цена:&nbsp;
+            {% if dp %}
+                <span class="price-original">{{ product.price }} руб.</span>
+                &nbsp;<span class="price-discounted">{{ dp }} руб.</span>
+            {% else %}
+                <span>{{ product.price }} руб.</span>
+            {% endif %}
+        </div>
+        <div class="product-desc">Единица измерения: {{ product.unit }}</div>
+        <div class="product-desc">Количество на складе: {{ product.stock }}</div>
+        {% if product.stock == 0 %}<div class="product-desc"><em>Нет в наличии</em></div>{% endif %}
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;min-width:90px;">
+        {% if product.discount > 0 %}
+        <span class="discount-badge">-{{ product.discount }}%</span>
+        {% endif %}
+        {% if current_user and current_user.role == 'admin' %}
+        <div class="actions">
+            <a href="{% url 'product_edit' product.pk %}" class="btn btn-secondary btn-sm">✏️</a>
+            <a href="{% url 'product_delete' product.pk %}" class="btn btn-danger btn-sm">🗑</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endwith %}
+{% empty %}
+<p style="padding:20px;text-align:center;color:#888;">Товары не найдены.</p>
+{% endfor %}
+</div>
+{% endblock %}

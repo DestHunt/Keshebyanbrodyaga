@@ -1,0 +1,18 @@
+{% extends 'store/base.html' %}
+{% block title %}Удалить заказ — ООО «Обувь»{% endblock %}
+{% block content %}
+<div class="page-title">
+    <h1>{{ title }}</h1>
+    <a href="{% url 'order_list' %}" class="btn btn-secondary">← Назад</a>
+</div>
+<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:20px 24px;max-width:500px;">
+    <p style="font-size:1.08rem;margin-bottom:18px;">
+        ⚠️ Вы уверены, что хотите удалить <strong>Заказ №{{ order.order_number }}</strong>? Это действие необратимо.
+    </p>
+    <form method="post" style="display:flex;gap:12px;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Удалить</button>
+        <a href="{% url 'order_list' %}" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>
+{% endblock %}
